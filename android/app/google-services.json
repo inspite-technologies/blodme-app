@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "466083203266",
+    "project_id": "bloodme-app-17962",
+    "storage_bucket": "bloodme-app-17962.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:466083203266:android:b3f2fa0554aca99edc935b",
+        "android_client_info": {
+          "package_name": "com.bloodme.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCfhcP_nOmV0WpZwbpqfTFUlzxorsW2BeI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
