@@ -33,7 +33,7 @@ class _OrganizationHomeScreenState extends State<OrganizationHomeScreen> {
   @override
   void initState() {
     super.initState();
-    
+
     // Ensure user data is loaded
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
@@ -48,20 +48,22 @@ class _OrganizationHomeScreenState extends State<OrganizationHomeScreen> {
   Future<void> _loadOrganizationData() async {
     try {
       setState(() => _isLoading = true);
-      
+
       final response = await _apiService.getOrganizationProfile();
-      
+
       if (mounted) {
         setState(() {
           _orgData = response['organization'];
           // Extract donor count from the response
           // Check multiple possible field names from backend
-          _donorCount = _orgData?['totalUsers'] ??      // From /all-organizations endpoint
-                        _orgData?['totalDonors'] ??      // Common field name
-                        _orgData?['donorCount'] ??        // Alternative field name
-                        _orgData?['donors']?.length ?? 0; // Fallback to array length
+          _donorCount =
+              _orgData?['totalUsers'] ?? // From /all-organizations endpoint
+                  _orgData?['totalDonors'] ?? // Common field name
+                  _orgData?['donorCount'] ?? // Alternative field name
+                  _orgData?['donors']?.length ??
+                  0; // Fallback to array length
           _isLoading = false;
-          
+
           print('OrganizationHomeScreen: Loaded org data');
           print('OrganizationHomeScreen: Donor count: $_donorCount');
         });
@@ -79,7 +81,7 @@ class _OrganizationHomeScreenState extends State<OrganizationHomeScreen> {
     final size = MediaQuery.of(context).size;
     final width = size.width;
     final height = size.height;
-    
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Blood Connect'),
@@ -114,16 +116,16 @@ class _OrganizationHomeScreenState extends State<OrganizationHomeScreen> {
               child: ListView(
                 padding: EdgeInsets.all(width * 0.04),
                 children: [
-                  
                   // Welcome Section
                   Consumer<AuthProvider>(
                     builder: (context, authProvider, _) {
                       final orgName = authProvider.user?.name ?? 'Organization';
-                      return _buildWelcomeSection(context, orgName, width, height);
+                      return _buildWelcomeSection(
+                          context, orgName, width, height);
                     },
                   ),
                   SizedBox(height: height * 0.03),
-                  
+
                   // Statistics Section
                   _buildStatisticsSection(context, width, height),
                   SizedBox(height: height * 0.03),
@@ -145,7 +147,8 @@ class _OrganizationHomeScreenState extends State<OrganizationHomeScreen> {
     );
   }
 
-  Widget _buildWelcomeSection(BuildContext context, String orgName, double width, double height) {
+  Widget _buildWelcomeSection(
+      BuildContext context, String orgName, double width, double height) {
     return Container(
       decoration: AppCardStyles.info(width),
       padding: AppSizing.paddingCard(width),
@@ -155,7 +158,8 @@ class _OrganizationHomeScreenState extends State<OrganizationHomeScreen> {
             padding: EdgeInsets.all(width * 0.03),
             decoration: BoxDecoration(
               color: AppColors.primary,
-              borderRadius: BorderRadius.circular(AppSizing.radiusMedium(width)),
+              borderRadius:
+                  BorderRadius.circular(AppSizing.radiusMedium(width)),
             ),
             child: Icon(
               Icons.bloodtype,
@@ -189,7 +193,8 @@ class _OrganizationHomeScreenState extends State<OrganizationHomeScreen> {
     );
   }
 
-  Widget _buildQuickActionsSection(BuildContext context, double width, double height) {
+  Widget _buildQuickActionsSection(
+      BuildContext context, double width, double height) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -301,63 +306,47 @@ class _OrganizationHomeScreenState extends State<OrganizationHomeScreen> {
   }
 
   Future<void> _shareJoinLink(BuildContext context) async {
-  try {
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    try {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
-    if (authProvider.user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please login first')),
-      );
-      return;
-    }
+      if (authProvider.user == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please login first')),
+        );
+        return;
+      }
 
-    final orgId = authProvider.user!.id.toString();
+      final orgId = authProvider.user!.id.toString();
 
-    if (orgId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid organization ID')),
-      );
-      return;
-    }
+      if (orgId.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Invalid organization ID')),
+        );
+        return;
+      }
 
-    // Encode for safety
-    final encodedOrgId = Uri.encodeComponent(orgId);
+      // Vercel Web Link
+      final joinLink = 'https://blood-me-join-page.vercel.app/?orgId=$orgId';
 
-    // Deep link (App)
-    final deepLink = 'bloodme://register?org_id=$encodedOrgId';
-
-    // Web fallback (API)
-    final joinLink =
-        await authProvider.apiService.getOrganizationJoinLink(orgId);
-
-    if (joinLink.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to generate join link')),
-      );
-      return;
-    }
-
-    await Share.share(
-      '''
+      await Share.share(
+        '''
 Join our Blood Donation Network 🩸
 
-📱 App Link (recommended):
-$deepLink
-
-🌐 Web Link:
+Click the link below to join:
 $joinLink
 ''',
-      subject: 'Join BloodMe',
-    );
-  } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Something went wrong. Please try again.')),
-    );
+        subject: 'Join BloodMe',
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Something went wrong. Please try again.')),
+      );
+    }
   }
-}
 
-
-  Widget _buildStatisticsSection(BuildContext context, double width, double height) {
+  Widget _buildStatisticsSection(
+      BuildContext context, double width, double height) {
     return Container(
       padding: AppSizing.paddingAll(width),
       decoration: AppCardStyles.gradient(width),
